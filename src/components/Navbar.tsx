@@ -7,8 +7,9 @@ interface NavbarProps {
 }
 
 const NAV_ITEMS = [
-  { id: 'story', label: 'Câu chuyện' },
   { id: 'schedule', label: 'Lịch trình' },
+  { id: 'location', label: 'Địa điểm' },
+  { id: 'story', label: 'Câu chuyện' },
   { id: 'gallery', label: 'Album ảnh' },
   { id: 'guestbook', label: 'Lưu bút' },
   { id: 'gift', label: 'Mừng cưới' },
@@ -16,22 +17,30 @@ const NAV_ITEMS = [
 
 export function Navbar({ onNavigate }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
-  const [activeId, setActiveId] = useState('story');
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 56);
+      const y = window.scrollY;
+      setScrolled(y > 56);
 
+      if (y < 160) {
+        setActiveId(null);
+        return;
+      }
+
+      let found: string | null = null;
       for (const item of NAV_ITEMS) {
         const el = document.getElementById(item.id);
         if (!el) continue;
         const rect = el.getBoundingClientRect();
-        if (rect.top <= 160 && rect.bottom >= 160) {
-          setActiveId(item.id);
+        if (rect.top <= 180 && rect.bottom >= 180) {
+          found = item.id;
           break;
         }
       }
+      setActiveId(found);
     };
 
     onScroll();
@@ -39,8 +48,19 @@ export function Navbar({ onNavigate }: NavbarProps) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
   const handleLinkClick = (id: string) => {
-    setActiveId(id);
+    setActiveId(id === 'hero' ? null : id);
     setMobileOpen(false);
     onNavigate(id);
   };
@@ -53,23 +73,23 @@ export function Navbar({ onNavigate }: NavbarProps) {
           : 'bg-gradient-to-b from-[#17120E]/82 via-[#17120E]/45 to-transparent'
       }`}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:gap-8 sm:px-6 sm:py-3.5">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:px-6 sm:py-3.5">
         {/* Zone 1: Single-line brand wordmark */}
         <a
           href="#hero"
           onClick={(e) => {
             e.preventDefault();
-            onNavigate('hero');
+            handleLinkClick('hero');
           }}
           className={`font-display text-lg font-semibold tracking-wide whitespace-nowrap shrink-0 transition-colors sm:text-xl ${
             scrolled ? 'text-[#2A221B]' : 'text-[#FAF7F2]'
           }`}
         >
-          Minh Anh &amp; Hoàng Nam
+          Kim Thư &amp; Đăng Đờ Dư
         </a>
 
-        {/* Zone 2: 5 concise single-line nav links */}
-        <nav aria-label="Điều hướng chính" className="hidden items-center gap-6 md:flex">
+        {/* Zone 2: Concise single-line nav links in DOM order */}
+        <nav aria-label="Điều hướng chính" className="hidden items-center gap-5 lg:gap-6 md:flex">
           {NAV_ITEMS.map((item) => {
             const isActive = activeId === item.id;
             return (

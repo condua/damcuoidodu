@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { COUPLE_INFO } from '../data/weddingData';
 
@@ -6,8 +7,25 @@ interface OpeningInvitationProps {
   onOpenComplete: () => void;
 }
 
+const ENVELOPE_SPARKLES = [
+  { top: '16%', left: '14%', size: 14, duration: '3.1s', delay: '-0.4s' },
+  { top: '22%', left: '84%', size: 12, duration: '3.8s', delay: '-1.3s' },
+  { top: '44%', left: '8%', size: 10, duration: '2.9s', delay: '-0.9s' },
+  { top: '48%', left: '90%', size: 15, duration: '3.5s', delay: '-2.1s' },
+  { top: '78%', left: '18%', size: 12, duration: '4.0s', delay: '-1.6s' },
+  { top: '80%', left: '82%', size: 11, duration: '3.3s', delay: '-0.7s' },
+];
+
 export function OpeningInvitation({ onOpenComplete }: OpeningInvitationProps) {
   const [phase, setPhase] = useState<'sealed' | 'breaking' | 'sliding' | 'zooming'>('sealed');
+  const timersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+      timersRef.current = [];
+    };
+  }, []);
 
   const handleOpen = () => {
     if (phase !== 'sealed') return;
@@ -22,9 +40,11 @@ export function OpeningInvitation({ onOpenComplete }: OpeningInvitationProps) {
     }
 
     setPhase('breaking');
-    window.setTimeout(() => setPhase('sliding'), 480);
-    window.setTimeout(() => setPhase('zooming'), 1250);
-    window.setTimeout(() => onOpenComplete(), 1950);
+    timersRef.current.push(
+      window.setTimeout(() => setPhase('sliding'), 480),
+      window.setTimeout(() => setPhase('zooming'), 1250),
+      window.setTimeout(() => onOpenComplete(), 1950)
+    );
   };
 
   const isFlapOpen = phase === 'sliding' || phase === 'zooming';
@@ -42,13 +62,35 @@ export function OpeningInvitation({ onOpenComplete }: OpeningInvitationProps) {
       className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#1D1713] px-4 py-8"
       role="dialog"
       aria-modal="true"
-      aria-label="Mở thiệp cưới Minh Anh và Hoàng Nam"
+      aria-label="Mở thiệp cưới Võ Nguyễn Kim Thư và Đăng Đờ Dư"
     >
-      {/* Warm champagne radial atmosphere */}
+      {/* Warm champagne radial atmosphere + twinkling stars */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(205,168,112,0.22),rgba(29,23,19,0.96)_68%)]"
+        className="animate-ambient-drift pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(223,184,124,0.28),rgba(29,23,19,0.96)_66%)]"
       />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        {ENVELOPE_SPARKLES.map((s, idx) => (
+          <span
+            key={idx}
+            style={
+              {
+                top: s.top,
+                left: s.left,
+                width: `${s.size}px`,
+                height: `${s.size}px`,
+                '--sparkle-duration': s.duration,
+                '--sparkle-delay': s.delay,
+              } as CSSProperties
+            }
+            className="animate-star-twinkle absolute block text-[#F3DDA8]"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" className="h-full w-full drop-shadow-[0_0_10px_rgba(243,221,168,0.85)]">
+              <path d="M12 0L14.2 9.8L24 12L14.2 14.2L12 24L9.8 14.2L0 12L9.8 9.8L12 0Z" />
+            </svg>
+          </span>
+        ))}
+      </div>
 
       {/* Subtle corner floral SVG silhouettes */}
       <svg
@@ -88,7 +130,7 @@ export function OpeningInvitation({ onOpenComplete }: OpeningInvitationProps) {
           transition={{ duration: 0.6 }}
           className="mb-6 text-center text-xs font-medium tracking-[0.28em] text-[#DFC59B] uppercase"
         >
-          Thiệp Mời Thành Hôn · {COUPLE_INFO.displayDate}
+          Thiệp Mời Thành Hôn · {COUPLE_INFO.displayDateRange}
         </motion.p>
 
         {/* Envelope Container */}
@@ -118,11 +160,11 @@ export function OpeningInvitation({ onOpenComplete }: OpeningInvitationProps) {
               <span className="text-[11px] font-medium tracking-[0.26em] text-[#8A6533] uppercase">
                 Save The Date
               </span>
-              <h1 className="font-script mt-2 text-4xl text-[#2A221B] sm:text-5xl">
+              <h1 className="font-script mt-2 text-4xl text-[#2A221B] sm:text-[2.6rem]">
                 {COUPLE_INFO.bride.shortName} &amp; {COUPLE_INFO.groom.shortName}
               </h1>
               <p className="font-display mt-2 text-sm tracking-[0.18em] text-[#6C5F53]">
-                {COUPLE_INFO.displayDate} · {COUPLE_INFO.city}
+                {COUPLE_INFO.displayDateRange} · Tư Gia Hai Họ
               </p>
               <p className="mt-3 text-xs text-[#8A6533]">
                 Trân trọng kính mời bạn đến chung vui
@@ -172,11 +214,11 @@ export function OpeningInvitation({ onOpenComplete }: OpeningInvitationProps) {
             transition={{ duration: 0.35 }}
             className="pointer-events-none absolute inset-x-0 bottom-6 z-20 text-center"
           >
-            <p className="font-script text-3xl text-[#2A221B] sm:text-4xl">
+            <p className="font-script text-3xl text-[#2A221B] sm:text-[2.2rem]">
               {COUPLE_INFO.bride.shortName} &amp; {COUPLE_INFO.groom.shortName}
             </p>
             <p className="mt-1 text-[11px] tracking-[0.25em] text-[#8A6533] uppercase">
-              {COUPLE_INFO.displayDate}
+              {COUPLE_INFO.displayDateRange}
             </p>
           </motion.div>
 
@@ -225,7 +267,7 @@ export function OpeningInvitation({ onOpenComplete }: OpeningInvitationProps) {
               >
                 <span className="pointer-events-none absolute inset-1.5 rounded-full border border-[#E3C89E]/45" />
                 <span className="font-display text-sm font-semibold tracking-wider text-[#F7E8D0]">
-                  M&amp;N
+                  {COUPLE_INFO.monogram}
                 </span>
               </motion.button>
             ) : null}

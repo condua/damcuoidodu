@@ -10,6 +10,7 @@ export interface StoryChapter {
 
 export interface TimelineItem {
   id: string;
+  dayLabel: string;
   time: string;
   title: string;
   subtitle: string;
@@ -41,7 +42,23 @@ export interface GuestbookEntry {
   author: string;
   relation: string;
   message: string;
+  aiAssisted?: boolean;
   createdAt: string;
+}
+
+export interface CeremonyVenueInfo {
+  id: 'bride' | 'groom';
+  ceremonyTitle: string;
+  sideTitle: string;
+  dateLabel: string;
+  lunarDate: string;
+  timeLabel: string;
+  isoStart: string;
+  isoEnd: string;
+  address: string;
+  note: string;
+  mapsUrl: string;
+  coordinatesLabel: string;
 }
 
 export const WEDDING_IMAGES = {
@@ -55,87 +72,125 @@ export const WEDDING_IMAGES = {
 
 export const COUPLE_INFO = {
   bride: {
-    shortName: 'Minh Anh',
-    fullName: 'Nguyễn Trần Minh Anh',
+    shortName: 'Kim Thư',
+    fullName: 'Võ Nguyễn Kim Thư',
     title: 'Cô Dâu',
-    roleDesc: 'Kiến trúc sư nội thất · Yêu ánh nắng ban mai, hoa lan trắng và những chuyến đi chậm.',
+    roleDesc:
+      'Dịu dàng, tinh tế và luôn mang nắng ấm đến mọi không gian bằng tình yêu hoa cỏ và nghệ thuật.',
     parents: {
-      father: 'Ông Nguyễn Minh Quang',
-      mother: 'Bà Trần Thị Thu Hà',
-      address: 'Phường Thảo Điền, TP. Thủ Đức, TP.HCM',
+      father: 'Ông Võ Văn Minh',
+      mother: 'Bà Nguyễn Thị Thanh Xuân',
+      address: 'Số 48 Đường Lê Lợi, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
+      weddingDate: 'Thứ Bảy, 19 . 12 . 2026',
     },
     portrait: WEDDING_IMAGES.bride,
   },
   groom: {
-    shortName: 'Hoàng Nam',
-    fullName: 'Lê Hoàng Nam',
+    shortName: 'Đăng Đờ Dư',
+    fullName: 'Đăng Đờ Dư',
     title: 'Chú Rể',
-    roleDesc: 'Giám đốc sáng tạo · Trầm tĩnh, tinh tế và luôn giữ lời hứa pha cà phê mỗi sáng.',
+    roleDesc:
+      'Chân thành, điềm tĩnh và luôn dành trọn vẹn sự trân quý cho gia đình nhỏ cùng những lời hứa lâu bền.',
     parents: {
-      father: 'Ông Lê Văn Hùng',
-      mother: 'Bà Phạm Ngọc Bích',
-      address: 'Quận Hoàn Kiếm, Hà Nội',
+      father: 'Ông Đăng Văn Hùng',
+      mother: 'Bà Lê Thị Ngọc Lan',
+      address: 'Số 126 Đường Trần Hưng Đạo, Phường Mỹ Bình, TP. Long Xuyên, An Giang',
+      weddingDate: 'Chủ Nhật, 20 . 12 . 2026',
     },
     portrait: WEDDING_IMAGES.groom,
   },
-  weddingDateIso: '2027-02-14T11:30:00+07:00',
-  weddingEndIso: '2027-02-14T15:30:00+07:00',
-  displayDate: '14 . 02 . 2027',
-  lunarDate: 'Ngày 09 Tháng Giêng Năm Đinh Mùi',
-  dayOfWeek: 'Chủ Nhật',
-  city: 'Sài Gòn',
-  hashtag: '#MinhAnhHoangNam2027',
+  monogram: 'T&D',
+  brideWeddingDateIso: '2026-12-19T10:30:00+07:00',
+  brideWeddingEndIso: '2026-12-19T14:30:00+07:00',
+  groomWeddingDateIso: '2026-12-20T11:00:00+07:00',
+  groomWeddingEndIso: '2026-12-20T15:00:00+07:00',
+  displayDateRange: '19 – 20 . 12 . 2026',
+  lunarDateRange: '11 – 12 Tháng 11 Năm Bính Ngọ',
+  hashtag: '#KimThuDangDoDu2026',
 };
 
-export const VENUE_INFO = {
-  name: 'GEM Center — Sảnh Pollux',
-  address: 'Số 08 Nguyễn Bỉnh Khiêm, Phường Đa Kao, Quận 1, TP. Hồ Chí Minh',
-  ceremonyTime: '11:00 — Nghi thức đón khách & chụp ảnh lưu niệm',
-  banquetTime: '12:00 — Khai tiệc & Nâng ly chung vui',
-  valetNote: 'Hỗ trợ gửi xe hầm B1–B2 và dịch vụ Valet Parking ngay tại cổng chính.',
-  mapsUrl: 'https://maps.google.com/?q=GEM+Center+8+Nguyen+Binh+Khiem+Quan+1+Ho+Chi+Minh',
-  coordinatesLabel: '10.7878° N · 106.7011° E',
-};
+export const CEREMONY_VENUES: CeremonyVenueInfo[] = [
+  {
+    id: 'bride',
+    ceremonyTitle: 'Lễ Vu Quy · Nhà Gái',
+    sideTitle: 'Tư Gia Nhà Gái',
+    dateLabel: 'Thứ Bảy, 19 . 12 . 2026',
+    lunarDate: 'Ngày 11 Tháng 11 Năm Bính Ngọ',
+    timeLabel: '10:30 — Đón khách · 11:30 — Khai tiệc',
+    isoStart: COUPLE_INFO.brideWeddingDateIso,
+    isoEnd: COUPLE_INFO.brideWeddingEndIso,
+    address: 'Số 48 Đường Lê Lợi, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
+    note: 'Tổ chức thân mật tại Tư gia Nhà Gái với không gian hoa tươi và đón tiếp chu đáo.',
+    mapsUrl:
+      'https://maps.google.com/?q=48+Le+Loi+Ben+Nghe+Quan+1+Ho+Chi+Minh',
+    coordinatesLabel: '10.7731° N · 106.7014° E',
+  },
+  {
+    id: 'groom',
+    ceremonyTitle: 'Lễ Tân Hôn · Nhà Trai',
+    sideTitle: 'Tư Gia Nhà Trai',
+    dateLabel: 'Chủ Nhật, 20 . 12 . 2026',
+    lunarDate: 'Ngày 12 Tháng 11 Năm Bính Ngọ',
+    timeLabel: '11:00 — Đón khách · 12:00 — Khai tiệc',
+    isoStart: COUPLE_INFO.groomWeddingDateIso,
+    isoEnd: COUPLE_INFO.groomWeddingEndIso,
+    address: 'Số 126 Đường Trần Hưng Đạo, Phường Mỹ Bình, TP. Long Xuyên, An Giang',
+    note: 'Tổ chức ấm cúng tại Tư gia Nhà Trai, có khu vực đỗ xe rộng rãi ngay trước cổng.',
+    mapsUrl:
+      'https://maps.google.com/?q=126+Tran+Hung+Dao+My+Binh+Long+Xuyen+An+Giang',
+    coordinatesLabel: '10.3864° N · 105.4352° E',
+  },
+];
 
 export const WEDDING_TIMELINE: TimelineItem[] = [
   {
-    id: 'vu-quy',
+    id: 'vu-quy-sang',
+    dayLabel: 'Thứ Bảy · 19/12/2026',
     time: '08:30',
-    title: 'Lễ Gia Tiên & Rước Dâu',
-    subtitle: 'Tư gia Nhà Gái · Thảo Điền',
-    description: 'Nghi thức dâng hương gia tiên, trao tráp lễ và lời chúc phúc ấm áp từ hai bên gia đình.',
+    title: 'Nghi Lễ Gia Tiên Nhà Gái',
+    subtitle: 'Tư gia Nhà Gái · Quận 1, TP.HCM',
+    description:
+      'Dâng hương tổ tiên, trao sính lễ và lắng nghe lời chúc phúc ấm áp từ bậc trưởng bối hai bên.',
     icon: 'sun',
   },
   {
-    id: 'welcome',
-    time: '11:00',
-    title: 'Đón Khách & Gallery Kỷ Niệm',
-    subtitle: 'Sảnh Pollux · GEM Center',
-    description: 'Thưởng thức trà hoa, ký tên lưu bút và lưu giữ những khung hình đầu tiên cùng cô dâu chú rể.',
+    id: 'vu-quy-tiec',
+    dayLabel: 'Thứ Bảy · 19/12/2026',
+    time: '11:30',
+    title: 'Tiệc Mừng Lễ Vu Quy',
+    subtitle: 'Tư gia Nhà Gái · Quận 1, TP.HCM',
+    description:
+      'Đón tiếp họ hàng, bạn bè thân thiết bên bàn tiệc ấm cúng và lưu giữ những khung hình kỷ niệm.',
     icon: 'camera',
   },
   {
-    id: 'ceremony',
-    time: '11:45',
-    title: 'Nghi Thức Thành Hôn & Trao Nhẫn',
-    subtitle: 'Sân khấu chính · Ánh nến Champagne',
-    description: 'Khoảnh khắc thiêng liêng trao lời thề nguyện, cắt bánh cưới và rót tháp champagne khai tiệc.',
+    id: 'ruoc-dau',
+    dayLabel: 'Chủ Nhật · 20/12/2026',
+    time: '09:00',
+    title: 'Lễ Rước Dâu & Thành Hôn',
+    subtitle: 'Tư gia Nhà Trai · Long Xuyên',
+    description:
+      'Khoảnh khắc thiêng liêng đón cô dâu Kim Thư về nhà mới, trao nhẫn cưới và lời thề nguyện.',
     icon: 'rings',
   },
   {
-    id: 'banquet',
-    time: '12:15',
-    title: 'Khai Tiệc Trưa Thân Mật',
-    subtitle: 'Thực đơn Fine Dining 6 món',
-    description: 'Cùng nâng ly chúc mừng trong giai điệu acoustic du dương và không gian hoa tươi lãng mạn.',
+    id: 'tan-hon-tiec',
+    dayLabel: 'Chủ Nhật · 20/12/2026',
+    time: '12:00',
+    title: 'Khai Tiệc Lễ Tân Hôn',
+    subtitle: 'Tư gia Nhà Trai · Long Xuyên',
+    description:
+      'Cùng nâng ly chung vui trong tiếng nhạc du dương và sự chúc phúc của gia đình, bạn bè.',
     icon: 'utensils',
   },
   {
     id: 'first-dance',
+    dayLabel: 'Chủ Nhật · 20/12/2026',
     time: '14:00',
-    title: 'First Dance & Tung Hoa Cưới',
-    subtitle: 'Khép lại buổi tiệc trọn vẹn',
-    description: 'Điệu nhảy đầu tiên của hai vợ chồng và nghi thức tung hoa gửi trao may mắn tới bạn bè thân thương.',
+    title: 'Chụp Ảnh & Tung Hoa Cưới',
+    subtitle: 'Khép lại hai ngày hạnh phúc trọn vẹn',
+    description:
+      'Khoảnh khắc tung hoa gửi trao may mắn và lời cảm ơn sâu sắc tới từng vị khách quý.',
     icon: 'music',
   },
 ];
@@ -145,9 +200,9 @@ export const LOVE_STORY: StoryChapter[] = [
     id: 'first-met',
     year: 'Thu 2021',
     title: 'Lần Đầu Gặp Gỡ Dưới Mái Hiên Mưa',
-    location: 'Một triển lãm kiến trúc tại Quận 1',
+    location: 'Một buổi chiều mưa Sài Gòn',
     description:
-      'Cả hai cùng trú mưa bên hiên phòng tranh trên đường Đồng Khởi. Câu chuyện bắt đầu từ cuốn catalogue triển lãm bị ướt góc và tách trà gừng ấm.',
+      'Cuộc gặp gỡ tình cờ dưới mái hiên quán nhỏ khi cơn mưa rào bất chợt ghé qua, mở đầu bằng nụ cười hiền và câu chuyện kéo dài không dứt.',
     image: WEDDING_IMAGES.ceremony,
     imageFocus: 'object-left',
   },
@@ -167,17 +222,17 @@ export const LOVE_STORY: StoryChapter[] = [
     title: 'Lời Cầu Hôn Giữa Ánh Hoàng Hôn',
     location: 'Cầu gỗ ven hồ lúc chạng vạng',
     description:
-      'Khi mặt trời dần khuất sau rặng thông, Hoàng Nam quỳ gối với chiếc nhẫn nhỏ giấu suốt ba tháng trời — và Minh Anh gật đầu trong nước mắt hạnh phúc.',
+      'Khi mặt trời dần khuất sau rặng thông, Đăng Đờ Dư quỳ gối trao chiếc nhẫn nhỏ — và Kim Thư gật đầu trong giọt nước mắt hạnh phúc.',
     image: WEDDING_IMAGES.hero,
     imageFocus: 'object-center',
   },
   {
     id: 'forever',
-    year: '14 . 02 . 2027',
+    year: '19 – 20 . 12 . 2026',
     title: 'Chương Mới Mang Tên Gia Đình',
-    location: 'Sài Gòn',
+    location: 'Tư gia hai họ',
     description:
-      'Sau hơn năm năm đồng hành, chúng mình chính thức nắm tay nhau bước vào hành trình hôn nhân, với sự chứng giám yêu thương của gia đình và bạn bè.',
+      'Tháng 12 này, hai bên gia đình chính thức kết thông gia, chứng giám cho hành trình trăm năm của Võ Nguyễn Kim Thư và Đăng Đờ Dư.',
     image: WEDDING_IMAGES.thankYou,
     imageFocus: 'object-center',
   },
@@ -196,7 +251,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     id: 'g-2',
     src: WEDDING_IMAGES.bride,
     title: 'Nét Dịu Dàng Ban Mai',
-    caption: 'Minh Anh trong thiết kế váy cưới satin cổ điển cùng hoa lan hồ điệp trắng.',
+    caption: 'Cô dâu Kim Thư trong thiết kế váy cưới satin cổ điển cùng hoa lan trắng.',
     aspect: 'portrait',
     objectPosition: 'top',
   },
@@ -204,7 +259,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     id: 'g-3',
     src: WEDDING_IMAGES.groom,
     title: 'Chờ Đợi Giờ Khắc Thiêng Liêng',
-    caption: 'Hoàng Nam bên khung cửa vòm gỗ cổ điển trước giờ đón dâu.',
+    caption: 'Chú rể Đăng Đờ Dư bên khung cửa vòm gỗ cổ điển trước giờ đón dâu.',
     aspect: 'portrait',
     objectPosition: 'top',
   },
@@ -219,8 +274,8 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   {
     id: 'g-5',
     src: WEDDING_IMAGES.ceremony,
-    title: 'Bàn Tiệc Ánh Nến & Hoa Hồng',
-    caption: 'Không gian tiệc cưới tinh giản với nến cao, pha lê và khăn trải champagne.',
+    title: 'Không Gian Ánh Nến & Hoa Hồng',
+    caption: 'Bàn tiệc tinh giản với nến cao, pha lê và khăn trải champagne.',
     aspect: 'square',
     objectPosition: 'center',
   },
@@ -228,7 +283,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     id: 'g-6',
     src: WEDDING_IMAGES.thankYou,
     title: 'Điệu Nhảy Dưới Ánh Đèn Đêm',
-    caption: 'Điệu First Dance ấm áp dưới ngàn ánh đèn lung linh cùng những người thân yêu.',
+    caption: 'Khoảnh khắc First Dance ấm áp dưới ngàn ánh đèn lung linh cùng người thân.',
     aspect: 'wide',
     objectPosition: 'center',
   },
@@ -259,22 +314,22 @@ export const DRESS_CODE = [
 
 export const BANK_GIFTS: BankGiftInfo[] = [
   {
-    id: 'groom-bank',
-    sideLabel: 'Mừng Cưới Nhà Trai',
-    holderName: 'LE HOANG NAM',
-    bankName: 'Vietcombank · CN Hoàn Kiếm',
-    accountNumber: '0011004589210',
-    branch: 'Hà Nội',
-    note: 'Nội dung: Tên bạn + Chúc mừng Hoàng Nam & Minh Anh',
-  },
-  {
     id: 'bride-bank',
     sideLabel: 'Mừng Cưới Nhà Gái',
-    holderName: 'NGUYEN TRAN MINH ANH',
+    holderName: 'VO NGUYEN KIM THU',
     bankName: 'Techcombank · CN Sài Gòn',
     accountNumber: '19036842105018',
     branch: 'TP. Hồ Chí Minh',
-    note: 'Nội dung: Tên bạn + Chúc mừng Minh Anh & Hoàng Nam',
+    note: 'Nội dung: Tên bạn + Chúc mừng Kim Thư & Đăng Đờ Dư',
+  },
+  {
+    id: 'groom-bank',
+    sideLabel: 'Mừng Cưới Nhà Trai',
+    holderName: 'DANG DO DU',
+    bankName: 'Vietcombank · CN An Giang',
+    accountNumber: '0011004589210',
+    branch: 'An Giang',
+    note: 'Nội dung: Tên bạn + Chúc mừng Đăng Đờ Dư & Kim Thư',
   },
 ];
 
@@ -284,23 +339,23 @@ export const INITIAL_GUESTBOOK: GuestbookEntry[] = [
     author: 'Gia đình Anh Tuấn & Chị Lan',
     relation: 'Người thân Nhà Gái',
     message:
-      'Chúc hai em Minh Anh và Hoàng Nam trăm năm hạnh phúc, luôn yêu thương, thấu hiểu và đồng hành cùng nhau trên mọi nẻo đường.',
+      'Chúc hai em Kim Thư và Đăng Đờ Dư trăm năm hạnh phúc, luôn yêu thương, thấu hiểu và đồng hành cùng nhau trên mọi nẻo đường.',
     createdAt: '2026-12-01T09:15:00Z',
   },
   {
     id: 'gb-seed-2',
     author: 'Phạm Gia Huy',
-    relation: 'Bạn thân Đại học của Chú Rể',
+    relation: 'Bạn thân của Chú Rể',
     message:
-      'Từ những ngày đầu chứng kiến hai bạn đi trú mưa cùng nhau tới hôm nay, thật sự ngưỡng mộ hành trình của cả hai. Chúc mừng hạnh phúc viên mãn!',
+      'Ngưỡng mộ hành trình của Đăng Đờ Dư và Kim Thư từ những ngày đầu tới hôm nay. Chúc hai bạn có hai ngày lễ cưới thật rộn ràng niềm vui!',
     createdAt: '2026-12-02T14:40:00Z',
   },
   {
     id: 'gb-seed-3',
-    author: 'Ngọc Diệp & Studio KTS',
-    relation: 'Đồng nghiệp Cô Dâu',
+    author: 'Ngọc Diệp',
+    relation: 'Bạn thân Cô Dâu',
     message:
-      'Chúc cô dâu xinh đẹp nhất team luôn rạng rỡ, an yên và có một ngày cưới thật đáng nhớ bên gia đình nhỏ mới.',
+      'Chúc cô dâu Kim Thư xinh đẹp luôn rạng rỡ, bình an và mãi giữ nụ cười hạnh phúc bên chú rể Đăng Đờ Dư.',
     createdAt: '2026-12-03T18:20:00Z',
   },
 ];

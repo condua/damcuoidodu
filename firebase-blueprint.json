@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "GuestbookEntry": {
+      "title": "GuestbookEntry",
+      "description": "Public congratulatory wish submitted by a wedding guest.",
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string",
+          "description": "Guest display name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "relation": {
+          "type": "string",
+          "description": "Guest relationship to the bride or groom.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "message": {
+          "type": "string",
+          "description": "Wedding wish message text.",
+          "minLength": 4,
+          "maxLength": 500
+        },
+        "aiAssisted": {
+          "type": "boolean",
+          "description": "Whether the guest used the AI wish composer."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned creation timestamp."
+        }
+      },
+      "required": ["author", "relation", "message", "createdAt"]
+    },
+    "RsvpRecord": {
+      "title": "RsvpRecord",
+      "description": "Private attendance confirmation submitted by a wedding guest.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "description": "Guest full name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "contact": {
+          "type": "string",
+          "description": "Phone number or email address (PII).",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "attending": {
+          "type": "string",
+          "enum": ["yes", "no"],
+          "description": "Attendance status."
+        },
+        "guestCount": {
+          "type": "integer",
+          "description": "Number of attending guests (0-10)."
+        },
+        "side": {
+          "type": "string",
+          "enum": ["bride", "groom", "both"],
+          "description": "Which family side invited the guest."
+        },
+        "dietaryNote": {
+          "type": "string",
+          "description": "Optional dietary preferences.",
+          "maxLength": 200
+        },
+        "message": {
+          "type": "string",
+          "description": "Optional note for the couple.",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned creation timestamp."
+        }
+      },
+      "required": ["fullName", "contact", "attending", "guestCount", "side", "dietaryNote", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/guestbook_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/GuestbookEntry" },
+      "description": "Publicly readable wedding wishes with strict schema-validated creation."
+    },
+    "/rsvps/{rsvpId}": {
+      "schema": { "$ref": "#/entities/RsvpRecord" },
+      "description": "Write-once guest attendance confirmations; PII readable only by verified admin."
+    }
+  }
+}

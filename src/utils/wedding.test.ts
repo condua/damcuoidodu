@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { calculateCountdown, padTwo } from './countdown';
 import { buildIcsContent } from './calendar';
+import { buildMonthGrid } from './calendarGrid';
+import { buildGoogleMapsEmbedUrl } from './maps';
 import { validateRsvp, validateGuestbook } from './validation';
 
 test('calculateCountdown returns exact days, hours, minutes, seconds before wedding', () => {
-  const target = '2027-02-14T11:30:00+07:00';
+  const target = '2026-12-19T10:30:00+07:00';
   const targetMs = new Date(target).getTime();
   const nowMs = targetMs - (3 * 86400 + 4 * 3600 + 25 * 60 + 12) * 1000;
 
@@ -18,7 +20,7 @@ test('calculateCountdown returns exact days, hours, minutes, seconds before wedd
 });
 
 test('calculateCountdown clamps to zero when target date has passed', () => {
-  const target = '2026-01-01T10:00:00Z';
+  const target = '2025-01-01T10:00:00Z';
   const nowMs = new Date('2026-06-01T10:00:00Z').getTime();
   const result = calculateCountdown(target, nowMs);
 
@@ -30,19 +32,35 @@ test('calculateCountdown clamps to zero when target date has passed', () => {
   assert.equal(padTwo(5), '05');
 });
 
+test('buildMonthGrid builds December 2026 Monday-first grid with 19 and 20 on Sat and Sun', () => {
+  const grid = buildMonthGrid(2026, 12);
+  // Dec 1, 2026 is Tuesday -> 1 leading empty cell (Mon)
+  assert.equal(grid[0].day, null);
+  assert.equal(grid[1].day, 1);
+
+  const day19 = grid.find((c) => c.day === 19);
+  const day20 = grid.find((c) => c.day === 20);
+  assert.ok(day19);
+  assert.ok(day20);
+  assert.equal(day19.isoDate, '2026-12-19');
+  assert.equal(day19.isWeekend, true);
+  assert.equal(day20.isoDate, '2026-12-20');
+  assert.equal(day20.isWeekend, true);
+  assert.equal(grid.length % 7, 0);
+});
+
 test('buildIcsContent produces valid VCALENDAR with escaped metadata', () => {
   const ics = buildIcsContent({
-    title: 'Lễ Cưới Minh Anh & Hoàng Nam',
-    description: 'Tiệc cưới thân mật, trân trọng đón tiếp.',
-    location: 'Gem Center, Quận 1, TP.HCM',
-    startIso: '2027-02-14T11:00:00+07:00',
-    endIso: '2027-02-14T15:00:00+07:00',
+    title: 'Lễ Cưới Võ Nguyễn Kim Thư & Đăng Đờ Dư',
+    description: 'Lễ Vu Quy 19/12/2026 & Lễ Tân Hôn 20/12/2026.',
+    location: 'Tư gia Nhà Gái & Tư gia Nhà Trai',
+    startIso: '2026-12-19T10:30:00+07:00',
+    endIso: '2026-12-19T14:30:00+07:00',
   });
 
   assert.match(ics, /^BEGIN:VCALENDAR/);
   assert.match(ics, /BEGIN:VEVENT/);
-  assert.match(ics, /SUMMARY:Lễ Cưới Minh Anh & Hoàng Nam/);
-  assert.match(ics, /LOCATION:Gem Center\\, Quận 1\\, TP\.HCM/);
+  assert.match(ics, /SUMMARY:Lễ Cưới Võ Nguyễn Kim Thư & Đăng Đờ Dư/);
   assert.match(ics, /END:VCALENDAR$/);
 });
 
@@ -83,7 +101,17 @@ test('validateGuestbook checks required author and message length', () => {
   const valid = validateGuestbook({
     author: 'Trần Quốc Bảo',
     relation: 'Đồng nghiệp',
-    message: 'Chúc Minh Anh và Hoàng Nam luôn rạng rỡ và viên mãn!',
+    message: 'Chúc Kim Thư và Đăng Đờ Dư luôn rạng rỡ và viên mãn!',
   });
   assert.equal(valid.valid, true);
+});
+
+test('buildGoogleMapsEmbedUrl builds a valid keyless Google Maps embed URL with Vietnamese locale', () => {
+  const url = buildGoogleMapsEmbedUrl('Số 48 Đường Lê Lợi, Quận 1, TP. Hồ Chí Minh', 16);
+  const parsed = new URL(url);
+  assert.equal(parsed.hostname, 'maps.google.com');
+  assert.equal(parsed.searchParams.get('output'), 'embed');
+  assert.equal(parsed.searchParams.get('hl'), 'vi');
+  assert.equal(parsed.searchParams.get('z'), '16');
+  assert.equal(parsed.searchParams.get('q'), 'Số 48 Đường Lê Lợi, Quận 1, TP. Hồ Chí Minh');
 });

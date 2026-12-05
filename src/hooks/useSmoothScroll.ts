@@ -38,6 +38,15 @@ export function useSmoothScroll(enabled: boolean) {
 
   const scrollToSection = (selectorOrId: string) => {
     const id = selectorOrId.startsWith('#') ? selectorOrId.slice(1) : selectorOrId;
+    if (id === 'hero') {
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
     const el = document.getElementById(id);
     if (!el) return;
 

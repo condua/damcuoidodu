@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { CheckCircle2, Loader2, Send } from 'lucide-react';
+import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { RsvpPayload, validateRsvp } from '../utils/validation';
 import { SectionHeading } from './SectionHeading';
 
@@ -38,24 +40,34 @@ export function RSVP({ onToast }: RSVPProps) {
     setErrors({});
     setSubmitting(true);
 
+    const rsvpId = `rsvp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const normalizedPayload: RsvpPayload = {
+      fullName: form.fullName.trim().slice(0, 100),
+      contact: form.contact.trim().slice(0, 120),
+      attending: form.attending === 'no' ? 'no' : 'yes',
+      guestCount:
+        form.attending === 'no'
+          ? 0
+          : Math.min(10, Math.max(1, Math.trunc(Number(form.guestCount) || 1))),
+      side: form.side === 'bride' || form.side === 'groom' ? form.side : 'both',
+      dietaryNote: (form.dietaryNote || '').trim().slice(0, 200),
+      message: (form.message || '').trim().slice(0, 500),
+    };
+
     try {
-      const response = await fetch('/api/rsvp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+      await setDoc(doc(db, 'rsvps', rsvpId), {
+        ...normalizedPayload,
+        createdAt: serverTimestamp(),
       });
 
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error || 'Không thể gửi xác nhận lúc này.');
-      }
-
-      setSubmittedRecord({ ...form });
+      setSubmittedRecord(normalizedPayload);
       onToast('Đã ghi nhận xác nhận tham dự của bạn!');
     } catch (err) {
-      setServerError(
-        err instanceof Error ? err.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
-      );
+      try {
+        handleFirestoreError(err, OperationType.CREATE, `rsvps/${rsvpId}`);
+      } catch {
+        setServerError('Không thể gửi xác nhận lên hệ thống lúc này, vui lòng thử lại.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -67,7 +79,7 @@ export function RSVP({ onToast }: RSVPProps) {
         <SectionHeading
           kicker="Phúc Đáp Lời Mời"
           title="Xác Nhận Tham Dự"
-          subtitle="Xin Quý khách vui lòng phản hồi trước ngày 01.02.2027 để gia đình thuận tiện sắp xếp vị trí đón tiếp chu đáo nhất."
+          subtitle="Xin Quý khách vui lòng phản hồi trước ngày 10.12.2026 để hai bên gia đình thuận tiện sắp xếp đón tiếp chu đáo nhất."
         />
 
         <motion.div
@@ -96,7 +108,7 @@ export function RSVP({ onToast }: RSVPProps) {
                 <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#6C5F53]">
                   {submittedRecord.attending === 'yes'
                     ? `Chúng mình đã ghi nhận bạn sẽ tham dự cùng ${submittedRecord.guestCount} khách. Rất hân hạnh được đón tiếp bạn trong ngày trọng đại!`
-                    : 'Dù bạn không thể thu xếp tham dự trực tiếp, Minh Anh & Hoàng Nam vẫn vô cùng trân trọng tình cảm và lời chúc của bạn.'}
+                    : 'Dù bạn không thể thu xếp tham dự trực tiếp, Kim Thư & Đăng Đờ Dư vẫn vô cùng trân trọng tình cảm và lời chúc của bạn.'}
                 </p>
 
                 <div className="mx-auto mt-6 max-w-sm rounded-lg border border-[#E5DAC9] bg-[#FAF7F2] px-4 py-3 text-xs text-[#6C5F53]">
@@ -145,7 +157,12 @@ export function RSVP({ onToast }: RSVPProps) {
                       id="rsvp-fullName"
                       type="text"
                       value={form.fullName}
-                      onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                      onChange={(e) => {
+                        setForm({ ...form, fullName: e.target.value });
+                        if (errors.fullName) {
+                          setErrors((prev) => ({ ...prev, fullName: '' }));
+                        }
+                      }}
                       placeholder="Ví dụ: Nguyễn Thảo Vy"
                       className="mt-2 w-full rounded-lg border border-[#D8CBB8] bg-[#FAF7F2] px-4 py-3 text-sm text-[#2A221B] transition-colors outline-none placeholder:text-[#9D8E7E] focus:border-[#8A6533] focus:bg-white"
                     />
@@ -165,7 +182,12 @@ export function RSVP({ onToast }: RSVPProps) {
                       id="rsvp-contact"
                       type="text"
                       value={form.contact}
-                      onChange={(e) => setForm({ ...form, contact: e.target.value })}
+                      onChange={(e) => {
+                        setForm({ ...form, contact: e.target.value });
+                        if (errors.contact) {
+                          setErrors((prev) => ({ ...prev, contact: '' }));
+                        }
+                      }}
                       placeholder="0901 234 567 hoặc email@..."
                       className="mt-2 w-full rounded-lg border border-[#D8CBB8] bg-[#FAF7F2] px-4 py-3 text-sm text-[#2A221B] transition-colors outline-none placeholder:text-[#9D8E7E] focus:border-[#8A6533] focus:bg-white"
                     />
@@ -217,9 +239,12 @@ export function RSVP({ onToast }: RSVPProps) {
                       id="rsvp-guestCount"
                       disabled={form.attending === 'no'}
                       value={form.guestCount}
-                      onChange={(e) =>
-                        setForm({ ...form, guestCount: Number(e.target.value) })
-                      }
+                      onChange={(e) => {
+                        setForm({ ...form, guestCount: Number(e.target.value) });
+                        if (errors.guestCount) {
+                          setErrors((prev) => ({ ...prev, guestCount: '' }));
+                        }
+                      }}
                       className="mt-2 w-full rounded-lg border border-[#D8CBB8] bg-[#FAF7F2] px-4 py-3 text-sm text-[#2A221B] transition-colors outline-none focus:border-[#8A6533] focus:bg-white disabled:opacity-50"
                     >
                       {[1, 2, 3, 4, 5].map((num) => (
@@ -251,9 +276,9 @@ export function RSVP({ onToast }: RSVPProps) {
                       }
                       className="mt-2 w-full rounded-lg border border-[#D8CBB8] bg-[#FAF7F2] px-4 py-3 text-sm text-[#2A221B] transition-colors outline-none focus:border-[#8A6533] focus:bg-white"
                     >
-                      <option value="both">Cả hai bạn</option>
-                      <option value="bride">Nhà Gái (Minh Anh)</option>
-                      <option value="groom">Nhà Trai (Hoàng Nam)</option>
+                      <option value="both">Cả hai bên gia đình (19 &amp; 20/12)</option>
+                      <option value="bride">Nhà Gái (Võ Nguyễn Kim Thư · 19/12)</option>
+                      <option value="groom">Nhà Trai (Đăng Đờ Dư · 20/12)</option>
                     </select>
                   </div>
                 </div>

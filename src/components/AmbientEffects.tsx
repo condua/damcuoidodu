@@ -20,12 +20,13 @@ interface SparkleSpec {
   size: number;
   duration: number;
   delay: number;
+  kind: 'star' | 'dust' | 'bokeh';
 }
 
 const PETAL_COLORS = {
-  rose: 'rgba(229, 186, 178, 0.72)',
-  ivory: 'rgba(250, 242, 232, 0.78)',
-  champagne: 'rgba(223, 197, 155, 0.65)',
+  rose: 'rgba(232, 188, 180, 0.74)',
+  ivory: 'rgba(252, 245, 236, 0.8)',
+  champagne: 'rgba(228, 200, 155, 0.7)',
 };
 
 export function AmbientEffects() {
@@ -47,15 +48,15 @@ export function AmbientEffects() {
   }, []);
 
   const petals = useMemo<PetalSpec[]>(() => {
-    const count = isMobile ? 7 : 14;
+    const count = isMobile ? 9 : 18;
     const hues: Array<PetalSpec['hue']> = ['rose', 'ivory', 'champagne'];
     return Array.from({ length: count }, (_, idx) => ({
       id: idx,
-      leftPercent: ((idx * 17 + 7) % 94) + 3,
+      leftPercent: ((idx * 13 + 5) % 94) + 3,
       size: 10 + (idx % 4) * 3,
-      duration: 13 + (idx % 5) * 2.6,
-      delay: -(idx * 1.9),
-      sway: idx % 2 === 0 ? 36 + (idx % 3) * 14 : -(32 + (idx % 3) * 12),
+      duration: 12.5 + (idx % 5) * 2.4,
+      delay: -(idx * 1.65),
+      sway: idx % 2 === 0 ? 34 + (idx % 3) * 14 : -(30 + (idx % 3) * 12),
       driftEnd: idx % 2 === 0 ? -24 : 28,
       opacity: 0.45 + (idx % 3) * 0.14,
       hue: hues[idx % hues.length],
@@ -63,27 +64,36 @@ export function AmbientEffects() {
   }, [isMobile]);
 
   const sparkles = useMemo<SparkleSpec[]>(() => {
-    const count = isMobile ? 8 : 16;
+    const count = isMobile ? 14 : 28;
     return Array.from({ length: count }, (_, idx) => ({
       id: idx,
-      topPercent: (idx * 23 + 9) % 92,
-      leftPercent: (idx * 31 + 5) % 94,
-      size: 4 + (idx % 3) * 2,
-      duration: 3.4 + (idx % 4) * 0.9,
-      delay: -(idx * 0.7),
+      topPercent: (idx * 19 + 7) % 94,
+      leftPercent: (idx * 29 + 4) % 94,
+      size: 4 + (idx % 4) * 1.8,
+      duration: 2.8 + (idx % 4) * 0.85,
+      delay: -(idx * 0.55),
+      kind: idx % 3 === 0 ? 'star' : idx % 5 === 0 ? 'bokeh' : 'dust',
     }));
   }, [isMobile]);
 
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 z-20 overflow-hidden ${
+      className={`pointer-events-none fixed inset-0 z-[45] overflow-hidden ${
         tabHidden ? 'animations-paused' : ''
       }`}
     >
-      {/* Slow layered champagne ambient light ribbons */}
-      <div className="animate-ambient-drift absolute -top-32 -left-24 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(223,197,155,0.16),transparent_70%)]" />
-      <div className="animate-ambient-drift absolute -right-24 bottom-[15%] h-[380px] w-[380px] rounded-full bg-[radial-gradient(circle,rgba(218,176,158,0.14),transparent_70%)]" />
+      {/* Layered Champagne & Blush Ambient Light Ribbons */}
+      <div className="animate-ambient-drift absolute -top-32 -left-24 h-[440px] w-[440px] rounded-full bg-[radial-gradient(circle,rgba(223,197,155,0.2),transparent_70%)]" />
+      <div className="animate-ambient-drift absolute -right-24 bottom-[14%] h-[400px] w-[400px] rounded-full bg-[radial-gradient(circle,rgba(222,178,162,0.16),transparent_70%)]" />
+      <div
+        style={{ '--bokeh-duration': '14s', '--bokeh-delay': '-3s' } as CSSProperties}
+        className="animate-bokeh-float absolute top-[28%] left-[12%] h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(244,225,193,0.16),transparent_68%)]"
+      />
+      <div
+        style={{ '--bokeh-duration': '16s', '--bokeh-delay': '-7s' } as CSSProperties}
+        className="animate-bokeh-float absolute top-[58%] right-[10%] h-52 w-52 rounded-full bg-[radial-gradient(circle,rgba(232,198,150,0.14),transparent_68%)]"
+      />
 
       {/* Falling Petals */}
       {petals.map((petal) => {
@@ -115,23 +125,71 @@ export function AmbientEffects() {
         );
       })}
 
-      {/* Soft Champagne Sparkles */}
-      {sparkles.map((sparkle) => (
-        <span
-          key={sparkle.id}
-          style={
-            {
-              top: `${sparkle.topPercent}%`,
-              left: `${sparkle.leftPercent}%`,
-              width: `${sparkle.size}px`,
-              height: `${sparkle.size}px`,
-              '--sparkle-duration': `${sparkle.duration}s`,
-              '--sparkle-delay': `${sparkle.delay}s`,
-            } as CSSProperties
-          }
-          className="animate-sparkle absolute block rounded-full bg-[#DFC59B]/70 shadow-[0_0_8px_rgba(223,197,155,0.65)]"
-        />
-      ))}
+      {/* Twinkling Champagne Stars, Gold Dust & Soft Bokeh Dots */}
+      {sparkles.map((sparkle) => {
+        if (sparkle.kind === 'star') {
+          return (
+            <span
+              key={sparkle.id}
+              style={
+                {
+                  top: `${sparkle.topPercent}%`,
+                  left: `${sparkle.leftPercent}%`,
+                  width: `${sparkle.size * 2.5}px`,
+                  height: `${sparkle.size * 2.5}px`,
+                  '--sparkle-duration': `${sparkle.duration}s`,
+                  '--sparkle-delay': `${sparkle.delay}s`,
+                } as CSSProperties
+              }
+              className="animate-star-twinkle absolute block text-[#F3DDA8]"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="h-full w-full drop-shadow-[0_0_8px_rgba(238,205,148,0.85)]"
+              >
+                <path d="M12 0L14.2 9.8L24 12L14.2 14.2L12 24L9.8 14.2L0 12L9.8 9.8L12 0Z" />
+              </svg>
+            </span>
+          );
+        }
+
+        if (sparkle.kind === 'bokeh') {
+          return (
+            <span
+              key={sparkle.id}
+              style={
+                {
+                  top: `${sparkle.topPercent}%`,
+                  left: `${sparkle.leftPercent}%`,
+                  width: `${sparkle.size * 3.2}px`,
+                  height: `${sparkle.size * 3.2}px`,
+                  '--bokeh-duration': `${sparkle.duration * 3}s`,
+                  '--bokeh-delay': `${sparkle.delay}s`,
+                } as CSSProperties
+              }
+              className="animate-bokeh-float absolute block rounded-full bg-[radial-gradient(circle,rgba(245,223,182,0.55),rgba(223,197,155,0.08)_70%,transparent)]"
+            />
+          );
+        }
+
+        return (
+          <span
+            key={sparkle.id}
+            style={
+              {
+                top: `${sparkle.topPercent}%`,
+                left: `${sparkle.leftPercent}%`,
+                width: `${sparkle.size}px`,
+                height: `${sparkle.size}px`,
+                '--sparkle-duration': `${sparkle.duration}s`,
+                '--sparkle-delay': `${sparkle.delay}s`,
+              } as CSSProperties
+            }
+            className="animate-sparkle absolute block rounded-full bg-[#F5E0B8]/80 shadow-[0_0_10px_rgba(235,202,145,0.8)]"
+          />
+        );
+      })}
     </div>
   );
 }

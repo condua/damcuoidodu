@@ -21,7 +21,7 @@ export function ThankYou() {
       <motion.div style={{ scale: bgScale }} className="absolute inset-0">
         <SafeImage
           src={WEDDING_IMAGES.thankYou}
-          alt="Minh Anh và Hoàng Nam trong điệu nhảy đầu tiên dưới ánh đèn"
+          alt="Võ Nguyễn Kim Thư và Đăng Đờ Dư trong điệu nhảy đầu tiên dưới ánh đèn"
           className="h-full w-full object-cover object-center"
         />
         <div
@@ -32,7 +32,7 @@ export function ThankYou() {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 h-[320px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(223,197,155,0.22),transparent_70%)] blur-2xl"
+        className="animate-ambient-drift pointer-events-none absolute top-1/2 left-1/2 h-[340px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(223,197,155,0.28),transparent_70%)] blur-2xl"
       />
 
       <motion.div
@@ -42,6 +42,25 @@ export function ThankYou() {
         transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 mx-auto max-w-2xl px-6"
       >
+        <div aria-hidden="true" className="pointer-events-none relative">
+          <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            style={{ '--sparkle-duration': '3.4s', '--sparkle-delay': '0s' } as React.CSSProperties}
+            className="animate-star-twinkle absolute -top-4 left-4 h-4 w-4 text-[#F3DDA8] drop-shadow-[0_0_8px_rgba(243,221,168,0.85)]"
+          >
+            <path d="M12 0L14.2 9.8L24 12L14.2 14.2L12 24L9.8 14.2L0 12L9.8 9.8L12 0Z" />
+          </svg>
+          <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            style={{ '--sparkle-duration': '3.9s', '--sparkle-delay': '-1.1s' } as React.CSSProperties}
+            className="animate-star-twinkle absolute top-2 right-4 h-3.5 w-3.5 text-[#F3DDA8] drop-shadow-[0_0_8px_rgba(243,221,168,0.85)]"
+          >
+            <path d="M12 0L14.2 9.8L24 12L14.2 14.2L12 24L9.8 14.2L0 12L9.8 9.8L12 0Z" />
+          </svg>
+        </div>
+
         <p className="text-xs font-medium tracking-[0.28em] text-[#DFC59B] uppercase">
           Thank You
         </p>
@@ -55,13 +74,13 @@ export function ThankYou() {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.9, delay: 0.25 }}
-          className="font-script mt-7 text-5xl text-[#F2D8AE] drop-shadow-[0_4px_20px_rgba(223,197,155,0.3)] sm:text-6xl"
+          className="font-script mt-7 text-5xl text-[#F2D8AE] drop-shadow-[0_4px_24px_rgba(242,216,174,0.45)] sm:text-6xl"
         >
           {COUPLE_INFO.bride.shortName} &amp; {COUPLE_INFO.groom.shortName}
         </motion.p>
 
         <p className="mt-4 text-xs tracking-[0.22em] text-[#E5DAC9]/80 uppercase">
-          {COUPLE_INFO.displayDate} · {COUPLE_INFO.hashtag}
+          {COUPLE_INFO.displayDateRange} · {COUPLE_INFO.hashtag}
         </p>
       </motion.div>
     </section>

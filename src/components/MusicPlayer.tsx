@@ -34,6 +34,9 @@ export function MusicPlayer() {
     try {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const ctx = new AudioCtx();
+      if (ctx.state === 'suspended') {
+        void ctx.resume();
+      }
       ctxRef.current = ctx;
 
       // Gentle romantic piano-like arpeggio progression (Cmaj7 -> Am9 -> Fmaj7 -> G6)
@@ -46,23 +49,25 @@ export function MusicPlayer() {
       let step = 0;
 
       const playNote = (freq: number, startOffset: number) => {
-        if (!ctxRef.current) return;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+        if (!ctxRef.current || ctxRef.current.state === 'closed') return;
+        const activeCtx = ctxRef.current;
+        const osc = activeCtx.createOscillator();
+        const gain = activeCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+        osc.frequency.setValueAtTime(freq, activeCtx.currentTime + startOffset);
 
-        gain.gain.setValueAtTime(0.0001, ctx.currentTime + startOffset);
-        gain.gain.exponentialRampToValueAtTime(0.035, ctx.currentTime + startOffset + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startOffset + 1.4);
+        gain.gain.setValueAtTime(0.0001, activeCtx.currentTime + startOffset);
+        gain.gain.exponentialRampToValueAtTime(0.035, activeCtx.currentTime + startOffset + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, activeCtx.currentTime + startOffset + 1.4);
 
         osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + startOffset);
-        osc.stop(ctx.currentTime + startOffset + 1.45);
+        gain.connect(activeCtx.destination);
+        osc.start(activeCtx.currentTime + startOffset);
+        osc.stop(activeCtx.currentTime + startOffset + 1.45);
       };
 
       const triggerBar = () => {
+        if (!ctxRef.current || ctxRef.current.state === 'closed') return;
         const chord = chords[step % chords.length];
         chord.forEach((freq, idx) => {
           playNote(freq, idx * 0.35);

@@ -38,11 +38,11 @@ export function buildIcsContent(event: CalendarEventInput): string {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//MinhAnhHoangNam//WeddingInvitation//VI',
+    'PRODID:-//KimThuDangDoDu//WeddingInvitation//VI',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:wedding-${dtStart}@minhanh-hoangnam.vn`,
+    `UID:wedding-${dtStart}@kimthu-dangdodu.vn`,
     `DTSTAMP:${dtStamp}`,
     `DTSTART:${dtStart}`,
     `DTEND:${dtEnd}`,
@@ -54,7 +54,7 @@ export function buildIcsContent(event: CalendarEventInput): string {
   ].join('\r\n');
 }
 
-export function downloadWeddingIcs(event: CalendarEventInput, filename = 'le-cuoi-minh-anh-hoang-nam.ics'): void {
+export function downloadWeddingIcs(event: CalendarEventInput, filename = 'le-cuoi-kim-thu-dang-do-du.ics'): void {
   const content = buildIcsContent(event);
   const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
   const url = URL.createObjectURL(blob);

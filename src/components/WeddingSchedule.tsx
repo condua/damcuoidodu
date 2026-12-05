@@ -32,7 +32,7 @@ export function WeddingSchedule() {
         <SectionHeading
           kicker="Chương Trình Hôn Lễ"
           title="Lịch Trình Ngày Cưới"
-          subtitle="Mỗi khung giờ là một kỷ niệm trọn vẹn mà Minh Anh & Hoàng Nam hân hạnh chia sẻ cùng Quý khách."
+          subtitle="Mỗi khung giờ là một kỷ niệm trọn vẹn mà Kim Thư & Đăng Đờ Dư hân hạnh chia sẻ cùng Quý khách."
         />
 
         <div ref={containerRef} className="relative mt-16">
@@ -81,7 +81,10 @@ export function WeddingSchedule() {
                     }`}
                   >
                     <div className="wedding-card p-6 transition-transform duration-200 hover:-translate-y-0.5">
-                      <span className="font-editorial text-lg font-semibold tabular-nums text-[#8A6533]">
+                      <p className="text-[11px] font-medium tracking-[0.16em] text-[#8A6533] uppercase">
+                        {item.dayLabel}
+                      </p>
+                      <span className="font-editorial mt-1 block text-lg font-semibold tabular-nums text-[#2A221B]">
                         {item.time}
                       </span>
                       <h3 className="font-display mt-1 text-2xl font-semibold text-[#2A221B]">

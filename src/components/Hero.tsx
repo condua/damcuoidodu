@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { CalendarPlus, ChevronDown } from 'lucide-react';
-import { COUPLE_INFO, VENUE_INFO, WEDDING_IMAGES } from '../data/weddingData';
+import { CEREMONY_VENUES, COUPLE_INFO, WEDDING_IMAGES } from '../data/weddingData';
 import { downloadWeddingIcs } from '../utils/calendar';
 import { SafeImage } from './SafeImage';
 
@@ -22,12 +22,13 @@ export function Hero({ onExplore }: HeroProps) {
   const textOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.25]);
 
   const handleSaveCalendar = () => {
+    const brideVenue = CEREMONY_VENUES[0];
     downloadWeddingIcs({
-      title: `Lễ Thành Hôn ${COUPLE_INFO.bride.shortName} & ${COUPLE_INFO.groom.shortName}`,
-      description: `Trân trọng kính mời bạn tham dự lễ thành hôn của ${COUPLE_INFO.bride.fullName} & ${COUPLE_INFO.groom.fullName}.`,
-      location: `${VENUE_INFO.name}, ${VENUE_INFO.address}`,
-      startIso: COUPLE_INFO.weddingDateIso,
-      endIso: COUPLE_INFO.weddingEndIso,
+      title: `Lễ Thành Hôn ${COUPLE_INFO.bride.fullName} & ${COUPLE_INFO.groom.fullName}`,
+      description: `Lễ Vu Quy (19/12/2026 tại Tư gia Nhà Gái) & Lễ Tân Hôn (20/12/2026 tại Tư gia Nhà Trai).`,
+      location: `${brideVenue.sideTitle}: ${brideVenue.address}`,
+      startIso: COUPLE_INFO.brideWeddingDateIso,
+      endIso: COUPLE_INFO.groomWeddingEndIso,
     });
   };
 
@@ -47,29 +48,48 @@ export function Hero({ onExplore }: HeroProps) {
       >
         <SafeImage
           src={WEDDING_IMAGES.hero}
-          alt="Ảnh cưới Minh Anh và Hoàng Nam dưới vòm hoa nhà kính"
+          alt="Ảnh cưới Võ Nguyễn Kim Thư và Đăng Đờ Dư dưới vòm hoa nhà kính"
           loading="eager"
           className="h-full w-full object-cover object-center"
         />
-        {/* Measured scrim ensuring crisp contrast while preserving upper couple portrait */}
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-t from-[#140F0B]/92 via-[#140F0B]/48 via-45% to-[#140F0B]/30"
         />
       </motion.div>
 
-      {/* Subtle warm radial glow behind couple names */}
+      {/* Subtle warm radial glow & twinkling glints behind couple names */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-24 left-1/2 h-[260px] w-[580px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(223,197,155,0.2),transparent_70%)] blur-2xl"
+        className="animate-ambient-drift pointer-events-none absolute bottom-20 left-1/2 h-[300px] w-[620px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(223,197,155,0.3),transparent_70%)] blur-2xl"
       />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-44 z-10 mx-auto max-w-3xl"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          style={{ '--sparkle-duration': '3.2s', '--sparkle-delay': '0.2s' } as React.CSSProperties}
+          className="animate-star-twinkle absolute -top-10 left-[14%] h-4 w-4 text-[#F3DDA8] drop-shadow-[0_0_8px_rgba(238,205,148,0.85)]"
+        >
+          <path d="M12 0L14.2 9.8L24 12L14.2 14.2L12 24L9.8 14.2L0 12L9.8 9.8L12 0Z" />
+        </svg>
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          style={{ '--sparkle-duration': '4.1s', '--sparkle-delay': '-1.2s' } as React.CSSProperties}
+          className="animate-star-twinkle absolute -top-6 right-[16%] h-3.5 w-3.5 text-[#F6E4BE] drop-shadow-[0_0_8px_rgba(238,205,148,0.85)]"
+        >
+          <path d="M12 0L14.2 9.8L24 12L14.2 14.2L12 24L9.8 14.2L0 12L9.8 9.8L12 0Z" />
+        </svg>
+      </div>
 
       {/* Editorial Foreground Content */}
       <motion.div
         style={{ y: textY, opacity: textOpacity }}
         className="relative z-10 mx-auto max-w-5xl px-6 text-center text-[#FAF7F2]"
       >
-        {/* Slow SAVE THE DATE reveal */}
         <motion.p
           initial={{ opacity: 0, letterSpacing: '0.45em', y: 12 }}
           animate={{ opacity: 1, letterSpacing: '0.32em', y: 0 }}
@@ -79,12 +99,11 @@ export function Hero({ onExplore }: HeroProps) {
           Save The Date
         </motion.p>
 
-        {/* Handwritten couple names with warm glow */}
         <motion.h1
           initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           transition={{ duration: 1.05, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="font-script mt-3 text-5xl leading-tight text-[#FAF7F2] drop-shadow-[0_4px_24px_rgba(20,15,11,0.75)] sm:whitespace-nowrap sm:text-6xl lg:text-[4.75rem]"
+          className="font-script mt-3 text-5xl leading-tight text-[#FAF7F2] drop-shadow-[0_4px_26px_rgba(223,197,155,0.45)] sm:whitespace-nowrap sm:text-6xl lg:text-[4.5rem]"
         >
           {COUPLE_INFO.bride.shortName}{' '}
           <span className="font-display text-3xl font-light text-[#DFC59B] sm:text-4xl lg:text-5xl">
@@ -93,7 +112,6 @@ export function Hero({ onExplore }: HeroProps) {
           {COUPLE_INFO.groom.shortName}
         </motion.h1>
 
-        {/* Animated SVG botanical underline flourish */}
         <motion.svg
           aria-hidden="true"
           viewBox="0 0 280 24"
@@ -111,24 +129,21 @@ export function Hero({ onExplore }: HeroProps) {
           />
         </motion.svg>
 
-        {/* Date & Venue metadata (unboxed clean typography) */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.6 }}
-          className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-sm tracking-[0.16em] text-[#F5EDE2] sm:text-base"
+          className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-sm tracking-[0.14em] text-[#F5EDE2] sm:text-base"
         >
-          <span>{COUPLE_INFO.dayOfWeek}</span>
+          <span>Vu Quy: 19 . 12 . 2026</span>
           <span aria-hidden="true" className="text-[#DFC59B]">
             ·
           </span>
-          <span className="font-editorial font-medium text-[#F6E2BE]">
-            {COUPLE_INFO.displayDate}
-          </span>
+          <span>Tân Hôn: 20 . 12 . 2026</span>
           <span aria-hidden="true" className="text-[#DFC59B]">
             ·
           </span>
-          <span>{VENUE_INFO.name}</span>
+          <span>Tư Gia Hai Họ</span>
         </motion.div>
 
         <motion.p
@@ -137,10 +152,9 @@ export function Hero({ onExplore }: HeroProps) {
           transition={{ duration: 0.8, delay: 0.78 }}
           className="mt-1.5 text-xs text-[#E5DAC9]/90 sm:text-sm"
         >
-          {COUPLE_INFO.lunarDate}
+          {COUPLE_INFO.lunarDateRange}
         </motion.p>
 
-        {/* Hero CTAs */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}

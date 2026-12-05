@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Check, Copy, QrCode, X } from 'lucide-react';
 import { BANK_GIFTS, BankGiftInfo } from '../data/weddingData';
@@ -67,13 +67,44 @@ function DeterministicQrGraphic({ seed }: { seed: string }) {
 export function WeddingGift({ onToast }: WeddingGiftProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [activeQr, setActiveQr] = useState<BankGiftInfo | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!activeQr) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveQr(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [activeQr]);
 
   const handleCopyAccount = async (gift: BankGiftInfo) => {
     const ok = await copyToClipboard(gift.accountNumber);
     if (ok) {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
       setCopiedId(gift.id);
       onToast(`Đã sao chép số tài khoản ${gift.holderName}`);
-      window.setTimeout(() => setCopiedId(null), 2400);
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedId(null);
+        copyTimerRef.current = null;
+      }, 2400);
     } else {
       onToast('Không thể sao chép tự động, vui lòng chọn số tài khoản.');
     }

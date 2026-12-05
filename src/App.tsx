@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check } from 'lucide-react';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
@@ -29,8 +29,26 @@ export default function App() {
     return new URLSearchParams(window.location.search).get('autostart') === '1';
   });
   const [toast, setToast] = useState<string | null>(null);
+  const mainWrapperRef = useRef<HTMLDivElement>(null);
 
   const { scrollToSection } = useSmoothScroll(opened);
+
+  useEffect(() => {
+    if (mainWrapperRef.current) {
+      mainWrapperRef.current.inert = !opened;
+    }
+
+    if (typeof document === 'undefined') return;
+    if (!opened) {
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = prevOverflow;
+      };
+    }
+    document.body.style.overflow = '';
+    return undefined;
+  }, [opened]);
 
   useEffect(() => {
     if (!toast) return;
@@ -53,7 +71,7 @@ export default function App() {
       <AmbientEffects />
 
       {/* Main Wedding Website */}
-      <div aria-hidden={!opened}>
+      <div ref={mainWrapperRef} aria-hidden={!opened}>
         <Navbar onNavigate={scrollToSection} />
 
         <main>
