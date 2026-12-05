@@ -1,0 +1,106 @@
+import { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Check } from 'lucide-react';
+import { useSmoothScroll } from './hooks/useSmoothScroll';
+import { OpeningInvitation } from './components/OpeningInvitation';
+import { AmbientEffects } from './components/AmbientEffects';
+import { Navbar } from './components/Navbar';
+import { Hero } from './components/Hero';
+import { Introduction } from './components/Introduction';
+import { BrideGroom } from './components/BrideGroom';
+import { FamilyInfo } from './components/FamilyInfo';
+import { Countdown } from './components/Countdown';
+import { WeddingSchedule } from './components/WeddingSchedule';
+import { WeddingLocation } from './components/WeddingLocation';
+import { LoveStory } from './components/LoveStory';
+import { Gallery } from './components/Gallery';
+import { DressCode } from './components/DressCode';
+import { RSVP } from './components/RSVP';
+import { Guestbook } from './components/Guestbook';
+import { WeddingGift } from './components/WeddingGift';
+import { ThankYou } from './components/ThankYou';
+import { Footer } from './components/Footer';
+import { MusicPlayer } from './components/MusicPlayer';
+import { BackToTop } from './components/BackToTop';
+
+export default function App() {
+  const [opened, setOpened] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('autostart') === '1';
+  });
+  const [toast, setToast] = useState<string | null>(null);
+
+  const { scrollToSection } = useSmoothScroll(opened);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  const showToast = useCallback((message: string) => {
+    setToast(message);
+  }, []);
+
+  return (
+    <div className="relative min-h-screen overflow-x-hidden bg-[#FAF7F2] text-[#2A221B]">
+      {/* Opening Wedding Envelope Ceremony */}
+      <AnimatePresence>
+        {!opened && <OpeningInvitation onOpenComplete={() => setOpened(true)} />}
+      </AnimatePresence>
+
+      {/* Ambient Petals & Champagne Sparkles */}
+      <AmbientEffects />
+
+      {/* Main Wedding Website */}
+      <div aria-hidden={!opened}>
+        <Navbar onNavigate={scrollToSection} />
+
+        <main>
+          <Hero onExplore={() => scrollToSection('introduction')} />
+          <Introduction />
+          <BrideGroom />
+          <FamilyInfo />
+          <Countdown />
+          <WeddingSchedule />
+          <WeddingLocation />
+          <LoveStory />
+          <Gallery />
+          <DressCode />
+          <RSVP onToast={showToast} />
+          <Guestbook onToast={showToast} />
+          <WeddingGift onToast={showToast} />
+          <ThankYou />
+        </main>
+
+        <Footer />
+      </div>
+
+      {/* Floating Controls (only after invitation opens) */}
+      {opened && (
+        <>
+          <MusicPlayer />
+          <BackToTop onClick={() => scrollToSection('hero')} />
+        </>
+      )}
+
+      {/* Toast Notification */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: 0.25 }}
+            className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#DFC59B] bg-[#2A221B] px-5 py-2.5 text-xs font-medium text-[#FAF7F2] shadow-xl"
+          >
+            <Check className="h-4 w-4 text-[#DFC59B]" />
+            <span className="whitespace-nowrap">{toast}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

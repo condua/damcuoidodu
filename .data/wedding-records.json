@@ -1,0 +1,45 @@
+{
+  "rsvps": [
+    {
+      "fullName": "Lê Minh Tuấn",
+      "contact": "0912345678",
+      "attending": "yes",
+      "guestCount": 2,
+      "side": "both",
+      "dietaryNote": "",
+      "message": "",
+      "id": "rsvp-1796438098203-fv2ue",
+      "createdAt": "2026-12-05T02:34:58.203Z"
+    }
+  ],
+  "guestbook": [
+    {
+      "id": "gb-1796438099920-hupdn",
+      "author": "Hoàng Thu Trang",
+      "relation": "Khách mời thân thiết",
+      "message": "Chúc hai bạn mãi hạnh phúc và bình an bên nhau!",
+      "createdAt": "2026-12-05T02:34:59.920Z"
+    },
+    {
+      "id": "gb-seed-1",
+      "author": "Gia đình Anh Tuấn & Chị Lan",
+      "relation": "Người thân Nhà Gái",
+      "message": "Chúc hai em Minh Anh và Hoàng Nam trăm năm hạnh phúc, luôn yêu thương, thấu hiểu và đồng hành cùng nhau trên mọi nẻo đường.",
+      "createdAt": "2026-12-01T09:15:00Z"
+    },
+    {
+      "id": "gb-seed-2",
+      "author": "Phạm Gia Huy",
+      "relation": "Bạn thân Đại học của Chú Rể",
+      "message": "Từ những ngày đầu chứng kiến hai bạn đi trú mưa cùng nhau tới hôm nay, thật sự ngưỡng mộ hành trình của cả hai. Chúc mừng hạnh phúc viên mãn!",
+      "createdAt": "2026-12-02T14:40:00Z"
+    },
+    {
+      "id": "gb-seed-3",
+      "author": "Ngọc Diệp & Studio KTS",
+      "relation": "Đồng nghiệp Cô Dâu",
+      "message": "Chúc cô dâu xinh đẹp nhất team luôn rạng rỡ, an yên và có một ngày cưới thật đáng nhớ bên gia đình nhỏ mới.",
+      "createdAt": "2026-12-03T18:20:00Z"
+    }
+  ]
+}

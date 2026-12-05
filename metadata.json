@@ -1,0 +1,6 @@
+{
+  "name": "Minh Anh & Hoàng Nam — Wedding Invitation",
+  "description": "Thiệp cưới trực tuyến Minh Anh & Hoàng Nam — 14.02.2027 tại Sài Gòn.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
